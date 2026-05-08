@@ -7,14 +7,11 @@ from datetime import datetime
 import pandas as pd
 import warnings
 
-# --- SUPPRESS TERMINAL WARNINGS FOR A CLEAN PRESENTATION ---
 warnings.filterwarnings('ignore', category=UserWarning)
 tf.get_logger().setLevel('ERROR')
 
-# --- UI POLISH ---
 st.set_page_config(page_title="Anemia Detector", layout="wide")
 
-# --- THE ULTIMATE MONKEY PATCH (Fixes Keras 3 version mismatch) ---
 original_from_config = tf.keras.layers.Dense.from_config
 
 @classmethod
@@ -24,11 +21,10 @@ def patched_from_config(cls, config):
 
 tf.keras.layers.Dense.from_config = patched_from_config
 
-# --- DATABASE SETUP & LOGGING ---
 DB_CONFIG = {
     "dbname": "anemia_db",
     "user": "postgres",
-    "password": "admin123", # Remember to match your actual password!
+    "password": "admin123",
     "host": "localhost",
     "port": "5432"
 }
@@ -49,7 +45,7 @@ def init_db():
         cur.close()
         conn.close()
     except Exception:
-        pass # Silently pass if no DB connection during UI building
+        pass 
 
 def log_prediction(probability, risk_level):
     try:
@@ -86,32 +82,28 @@ def fetch_history():
 
 init_db()
 
-# --- LOAD MODEL ---
 @st.cache_resource
 def load_model():
     return tf.keras.models.load_model('best_anemia_model_v2.keras', compile=False)
 
 model = load_model()
 
-# --- APP UI ---
 st.title("🩺 Eyelid Anemia Detector")
 st.write("A secure, offline-first clinical tool for analyzing conjunctival pallor.")
 
 tab1, tab2, tab3 = st.tabs(["📸 New Prediction", "📊 Patient History", "📈 Model Analytics"])
 
-# --- TAB 1: PREDICTION ---
+#TAB 1:PREDICTION
 with tab1:
     st.markdown("### Run a New Analysis")
     uploaded_file = st.file_uploader("Choose a patient eye image...", type=["jpg", "jpeg", "png"])
 
     if uploaded_file is not None:
-        # Switched to a clean 2-column layout
         col1, col2 = st.columns([1, 1])
         image = Image.open(uploaded_file)
         
         with col1:
             st.markdown("**Patient Image**")
-            # Removed the deprecated use_container_width
             st.image(image)
 
         with col2:
@@ -139,7 +131,7 @@ with tab1:
             else:
                 st.warning("PostgreSQL not connected. Not saved.")
 
-# --- TAB 2: HISTORY ---
+#TAB 2: HISTORY
 with tab2:
     st.markdown("### Anonymized Clinical Logs")
     history_df = fetch_history()
@@ -149,7 +141,7 @@ with tab2:
         history_df["Probability Score"] = (history_df["Probability Score"] * 100).round(2).astype(str) + "%"
         st.dataframe(history_df, hide_index=True)
 
-# --- TAB 3: ANALYTICS (The Presentation Tab) ---
+#TAB 3: ANALYTICS
 with tab3:
     st.markdown("### Deep Learning Architecture & Training Performance")
     
