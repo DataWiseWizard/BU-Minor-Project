@@ -1,0 +1,9 @@
+venv/
+
+sample images/
+
+__pycache__/
+*.pyc
+
+*.db
+*.sqlite3
